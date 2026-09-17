@@ -4,15 +4,18 @@ from pydantic import BaseModel
 from typing import List, Literal
 from dotenv import load_dotenv
 import os
+import json
+from pathlib import Path
 
-load_dotenv()
 
-GROQ_API_KEY = os.getenv("API_KEY_GROQ")
+GROQ_API_KEY = ""
+
+
 if not GROQ_API_KEY:
-    raise ValueError("Groq API key not found in environment variables (GROQ_KEY).")
+    raise ValueError(
+        "GROQ_API_KEY not found. Add GROQ_API_KEY or API_KEY_GROQ to API/.env"
+    )
 
-
-# Schemas 
 
 class ScoreCard(BaseModel):
     label: str
@@ -42,59 +45,76 @@ class ResumeAnalysis(BaseModel):
     suggestions: List[Suggestion]
 
 
-#  LLM 
-
 llm = ChatGroq(
     model="openai/gpt-oss-20b",
     api_key=GROQ_API_KEY,
     temperature=0,
-    max_tokens=8192,
 )
 
-structured_llm = llm.with_structured_output(ResumeAnalysis)
 
 prompt = ChatPromptTemplate.from_messages([
     (
         "system",
         """
-        You are an expert resume and ATS analyzer.
+You are an expert resume and ATS analyzer.
 
-        Analyze the resume carefully.
+Analyze the resume carefully.
 
-        Return:
-        - Overall Score
-        - ATS Compatibility
-        - Keywords Matched
-        - Readability
-        - Section scores
-        - Matched keywords
-        - Missing keywords
-        - Improvement suggestions
+Return ONLY valid JSON.
 
-        Scores must be between 0 and 100.
+The JSON must follow this structure:
 
-        Do not invent information that isn't present
-        in the resume.
+{{
+  "scoreCards": [
+    {{
+      "label": "string",
+      "value": 0,
+      "suffix": "string",
+      "status": "good",
+      "tone": "positive"
+    }}
+  ],
+  "sections": [
+    {{
+      "name": "string",
+      "score": 0,
+      "status": "good"
+    }}
+  ],
+  "matchedKeywords": [],
+  "missingKeywords": [],
+  "suggestions": [
+    {{
+      "priority": "high",
+      "title": "string",
+      "detail": "string"
+    }}
+  ]
+}}
 
-        For every `status` field use only: "good", "warning", or "bad".
-        For every `tone` field use only: "positive", "neutral", or "negative".
-        For every suggestion `priority` use only: "high", "medium", or "low".
-        """,
+Rules:
+
+- Scores must be between 0 and 100.
+- status must be one of: good, warning, bad.
+- tone must be one of: positive, neutral, negative.
+- priority must be one of: high, medium, low.
+- Do not invent information that isn't present in the resume.
+- Return ONLY JSON.
+"""
     ),
     (
         "human",
         """
-        Resume:
+Resume:
 
-        {resume}
-        """,
-    ),
+{resume}
+"""
+    )
 ])
 
-chain = prompt | structured_llm
 
+chain = prompt | llm
 
-#  Entry point
 
 def analyze_resume(chunks, file_type):
 
@@ -103,7 +123,23 @@ def analyze_resume(chunks, file_type):
     ).strip()
 
     if not resume_text:
-        raise ValueError("No extractable text found in the uploaded file.")
+        raise ValueError(
+            "No extractable text found in the uploaded file."
+        )
 
-    result = chain.invoke({"resume": resume_text})
+    response = chain.invoke({
+        "resume": resume_text
+    })
+
+    content = response.content
+
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError as e:
+        raise ValueError(
+            f"Groq returned invalid JSON: {e}\nResponse: {content}"
+        )
+
+    result = ResumeAnalysis.model_validate(data)
+
     return result.model_dump()

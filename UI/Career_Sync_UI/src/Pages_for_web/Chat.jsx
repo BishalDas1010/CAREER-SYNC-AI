@@ -22,7 +22,7 @@ const initialMessages = [
     role: "assistant",
     text: (
       <>
-        <p>Hi Vishal! 👋</p>
+        <p>Hi Vishal! </p>
         <p>I'm your Career Sync AI assistant. I can help you with:</p>
         <ul>
           <li>Career guidance and roadmaps</li>
