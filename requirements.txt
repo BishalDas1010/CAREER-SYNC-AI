@@ -1,0 +1,19 @@
+# AI and LLM
+langchain
+langchain-core
+langchain-groq
+langgraph
+
+# Frontend
+streamlit
+
+# Backend API
+fastapi
+uvicorn[standard]
+
+# Environment variables
+python-dotenv
+
+# Resume and PDF processing
+pypdf
+
