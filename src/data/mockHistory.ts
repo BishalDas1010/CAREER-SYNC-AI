@@ -1,0 +1,188 @@
+import { ATSAnalysisResult, HistoryAnalysisItem } from '../types/analysis';
+import { DEFAULT_ATS_ANALYSIS } from './mockAnalysis';
+
+const seniorPlatformAnalysis: ATSAnalysisResult = {
+  ...DEFAULT_ATS_ANALYSIS,
+  id: 'analysis-history-002',
+  jobTitle: 'Senior Backend Platform Engineer',
+  companyName: 'Veloce FinTech',
+  resumeFileName: 'Elena_Chen_Resume_2026.pdf',
+  jobDescriptionFileName: 'Veloce_Senior_Backend_JD.txt',
+  analyzedAt: 'Nov 24, 2026 · 04:15 PM',
+  matchLabel: 'Needs Improvement',
+  matchSummary:
+    'Strong Python and SQL foundation, but the role requires deep distributed systems, Kubernetes, and Kafka production ownership that are currently underrepresented.',
+  metrics: {
+    atsMatchScore: 61,
+    matchingSkillsCount: 6,
+    missingSkillsCount: 6,
+    keywordCoverage: 55,
+    experienceMatch: 58,
+    resumeQuality: 86,
+  },
+  matchingSkills: ['Python', 'REST APIs', 'SQL', 'PostgreSQL', 'Git', 'FastAPI'],
+  missingSkills: ['Kubernetes', 'Kafka', 'AWS', 'Docker', 'Terraform', 'System Design'],
+  keywordGap: {
+    requiredKeywords: [
+      'Python',
+      'REST APIs',
+      'SQL',
+      'Kubernetes',
+      'Kafka',
+      'AWS',
+      'Docker',
+      'Terraform',
+      'System Design',
+      'Event-Driven',
+    ],
+    foundKeywords: ['Python', 'REST APIs', 'SQL', 'FastAPI'],
+    missingKeywords: ['Kubernetes', 'Kafka', 'AWS', 'Docker', 'Terraform', 'System Design'],
+    coveragePercentage: 55,
+  },
+  experienceGap: {
+    requiredExperience: '5+ years distributed backend & high-throughput payment infrastructure',
+    resumeExperience: '3.2 years full-stack web & Python API engineering',
+    relevantMatchPercentage: 58,
+    insufficientAreas: [
+      '2-year seniority gap relative to 5+ year FinTech backend benchmark',
+      'No event streaming (Kafka / RabbitMQ) or Kubernetes orchestration listed',
+      'Missing compliance, idempotency, and zero-downtime migration highlights',
+    ],
+    breakdown: [
+      {
+        area: 'Python & Relational Databases',
+        requiredLevel: '4+ yrs',
+        candidateLevel: '3.2 yrs',
+        status: 'matched',
+        note: 'Core language and SQL fundamentals are solid.',
+      },
+      {
+        area: 'Distributed Messaging & Event Streams',
+        requiredLevel: '3+ yrs',
+        candidateLevel: '0 yrs',
+        status: 'gap',
+        note: 'Kafka or message broker experience is required for this team.',
+      },
+      {
+        area: 'Cloud Infrastructure (AWS / Kubernetes / Terraform)',
+        requiredLevel: '3+ yrs',
+        candidateLevel: '0.5 yrs',
+        status: 'gap',
+        note: 'Infrastructure-as-code and cluster ops are missing.',
+      },
+    ],
+  },
+  recommendation: {
+    ...DEFAULT_ATS_ANALYSIS.recommendation,
+    verdict: 'Not Shortlisted',
+    recommendationScore: 61,
+    summary:
+      'Likely filtered out at ATS or initial hiring-manager review due to missing distributed infrastructure keywords (Kubernetes, Kafka, Terraform) and a 2-year seniority gap.',
+    reasons: [
+      'Only 55% keyword coverage against core distributed systems requirements.',
+      'Missing production event-streaming and orchestration experience required at senior FinTech level.',
+      'Mid-level project scope does not yet reflect multi-region reliability ownership.',
+    ],
+    areasRequiringImprovement: [
+      'Target mid-level backend or full-stack roles before applying to 5+ year platform tracks',
+      'Build demonstrable experience with Docker, Kubernetes, and asynchronous message queues',
+      'Quantify API throughput, p99 latency, and uptime guarantees in bullet points',
+    ],
+  },
+};
+
+const frontendSystemsAnalysis: ATSAnalysisResult = {
+  ...DEFAULT_ATS_ANALYSIS,
+  id: 'analysis-history-003',
+  jobTitle: 'Frontend Systems Engineer',
+  companyName: 'NotionCraft Studio',
+  resumeFileName: 'Elena_Chen_Frontend_CV.pdf',
+  jobDescriptionFileName: 'NotionCraft_Frontend_JD.txt',
+  analyzedAt: 'Nov 19, 2026 · 11:05 AM',
+  matchLabel: 'Strong Match',
+  matchSummary:
+    'Exceptional alignment with React, TypeScript, design systems, and REST API integration requirements.',
+  metrics: {
+    atsMatchScore: 89,
+    matchingSkillsCount: 11,
+    missingSkillsCount: 2,
+    keywordCoverage: 88,
+    experienceMatch: 90,
+    resumeQuality: 92,
+  },
+  matchingSkills: [
+    'React',
+    'TypeScript',
+    'JavaScript',
+    'HTML5',
+    'CSS3',
+    'REST APIs',
+    'Git',
+    'Accessibility',
+    'Design Systems',
+    'Unit Testing',
+    'Performance',
+  ],
+  missingSkills: ['WebSockets', 'GraphQL'],
+  keywordGap: {
+    requiredKeywords: [
+      'React',
+      'TypeScript',
+      'CSS3',
+      'REST APIs',
+      'Git',
+      'Accessibility',
+      'Design Systems',
+      'WebSockets',
+      'GraphQL',
+    ],
+    foundKeywords: ['React', 'TypeScript', 'CSS3', 'REST APIs', 'Git', 'Accessibility', 'Design Systems'],
+    missingKeywords: ['WebSockets', 'GraphQL'],
+    coveragePercentage: 88,
+  },
+  recommendation: {
+    ...DEFAULT_ATS_ANALYSIS.recommendation,
+    verdict: 'Shortlisted',
+    recommendationScore: 89,
+    summary:
+      'High-confidence shortlist recommendation. Strong React/TypeScript craft and UI performance focus align tightly with NotionCraft Studio.',
+    reasons: [
+      '88% keyword coverage across primary frontend architecture criteria.',
+      'Strong overlap with design systems, accessibility, and modern TypeScript.',
+      'Missing skills (WebSockets, GraphQL) are minor and easily learned on the job.',
+    ],
+  },
+};
+
+export const MOCK_HISTORY_ITEMS: HistoryAnalysisItem[] = [
+  {
+    id: DEFAULT_ATS_ANALYSIS.id,
+    jobTitle: DEFAULT_ATS_ANALYSIS.jobTitle,
+    companyName: DEFAULT_ATS_ANALYSIS.companyName,
+    resumeFileName: DEFAULT_ATS_ANALYSIS.resumeFileName,
+    atsScore: DEFAULT_ATS_ANALYSIS.metrics.atsMatchScore,
+    analyzedDate: 'Nov 27, 2026',
+    verdict: DEFAULT_ATS_ANALYSIS.recommendation.verdict,
+    result: DEFAULT_ATS_ANALYSIS,
+  },
+  {
+    id: seniorPlatformAnalysis.id,
+    jobTitle: seniorPlatformAnalysis.jobTitle,
+    companyName: seniorPlatformAnalysis.companyName,
+    resumeFileName: seniorPlatformAnalysis.resumeFileName,
+    atsScore: seniorPlatformAnalysis.metrics.atsMatchScore,
+    analyzedDate: 'Nov 24, 2026',
+    verdict: seniorPlatformAnalysis.recommendation.verdict,
+    result: seniorPlatformAnalysis,
+  },
+  {
+    id: frontendSystemsAnalysis.id,
+    jobTitle: frontendSystemsAnalysis.jobTitle,
+    companyName: frontendSystemsAnalysis.companyName,
+    resumeFileName: frontendSystemsAnalysis.resumeFileName,
+    atsScore: frontendSystemsAnalysis.metrics.atsMatchScore,
+    analyzedDate: 'Nov 19, 2026',
+    verdict: frontendSystemsAnalysis.recommendation.verdict,
+    result: frontendSystemsAnalysis,
+  },
+];

@@ -1,0 +1,18 @@
+# Career-Sync-AI backend dependencies
+# FastAPI API server
+fastapi
+uvicorn[standard]
+python-multipart
+
+# LangChain + OpenAI model integration
+langchain
+langchain-openai
+
+# Resume PDF text extraction
+pypdf
+
+# Environment variables (.env)
+python-dotenv
+
+# Data validation (FastAPI uses Pydantic; listed explicitly for clarity)
+pydantic
