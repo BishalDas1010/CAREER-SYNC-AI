@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 import { DocumentDropzone } from '../components/analyzer/DocumentDropzone';
-import { SAMPLE_JD_TEXT, SAMPLE_RESUME_TEXT } from '../data/mockAnalysis';
+import { SAMPLE_JD_TEXT } from '../data/mockAnalysis';
 import { ToastVariant } from '../hooks/useToast';
 import { analysisService } from '../services/analysisService';
 import { resumeService } from '../services/resumeService';
@@ -14,21 +14,47 @@ interface AnalyzerPageProps {
 }
 
 const ANALYSIS_STEPS = [
-  'Extracting text and sections from resume PDF...',
+  'Extracting text and sections from resume...',
   'Parsing job description requirements and keywords...',
   'Calculating ATS skill & experience alignment...',
   'Generating AI recommendation and upskill plan...',
 ];
+
+// Real text used when the user clicks "Use sample PDF".
+// The backend needs a real file, so we turn this text into a File object.
+const SAMPLE_RESUME_FILE_TEXT = `Elena Chen
+Full-Stack Software Engineer
+
+SUMMARY
+Full-stack engineer with 3 years of experience building web apps and Python APIs.
+
+SKILLS
+Python, React, TypeScript, JavaScript, REST APIs, SQL, PostgreSQL, Git, FastAPI
+
+EXPERIENCE
+Software Engineer, Nova Systems (2023 - Present)
+- Built React and TypeScript dashboards used by 5,000+ users.
+- Designed REST APIs with Python and FastAPI backed by PostgreSQL.
+- Reduced API response time by 35% with query optimization.
+
+Junior Developer, BrightApps (2021 - 2023)
+- Developed frontend features in React and maintained SQL databases.
+
+EDUCATION
+B.Tech in Computer Science
+`;
 
 export function AnalyzerPage({
   onAnalysisComplete,
   onShowToast,
 }: AnalyzerPageProps) {
   const [resume, setResume] = useState<ResumeDocument | null>(null);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeProgress, setResumeProgress] = useState(0);
   const [resumeError, setResumeError] = useState<string | null>(null);
 
   const [jobDescription, setJobDescription] = useState<JobDescriptionDocument | null>(null);
+  const [jdFile, setJdFile] = useState<File | null>(null);
   const [jdProgress, setJdProgress] = useState(0);
   const [jdError, setJdError] = useState<string | null>(null);
 
@@ -58,6 +84,7 @@ export function AnalyzerPage({
     setResumeError(null);
     const parsed = await resumeService.parseResumeFile(file);
     setResume(parsed);
+    setResumeFile(file); // keep the real file for the backend
     simulateProgress(setResumeProgress);
     onShowToast(`Loaded ${parsed.fileName}`, 'success');
   };
@@ -66,13 +93,16 @@ export function AnalyzerPage({
     setResumeError(null);
     setResume({
       id: `res-sample-${Date.now()}`,
-      fileName: SAMPLE_RESUME_TEXT.fileName,
-      fileSizeBytes: SAMPLE_RESUME_TEXT.fileSizeBytes,
+      fileName: 'sample_resume.txt',
+      fileSizeBytes: new Blob([SAMPLE_RESUME_FILE_TEXT]).size,
       uploadedAt: 'Just now',
       pageCountEstimate: 2,
     });
+    setResumeFile(
+      new File([SAMPLE_RESUME_FILE_TEXT], 'sample_resume.txt', { type: 'text/plain' }),
+    );
     simulateProgress(setResumeProgress);
-    onShowToast('Sample PDF resume loaded', 'info');
+    onShowToast('Sample resume loaded', 'info');
   };
 
   const handleSelectJobDescription = async (file: File) => {
@@ -85,6 +115,7 @@ export function AnalyzerPage({
     setJdError(null);
     const parsed = await resumeService.parseJobDescriptionFile(file);
     setJobDescription(parsed);
+    setJdFile(file); // keep the real file for the backend
     simulateProgress(setJdProgress);
     onShowToast(`Loaded ${parsed.fileName}`, 'success');
   };
@@ -98,16 +129,19 @@ export function AnalyzerPage({
       content: SAMPLE_JD_TEXT,
       uploadedAt: 'Just now',
     });
+    setJdFile(
+      new File([SAMPLE_JD_TEXT], 'LinearLabs_FullStack_JD.txt', { type: 'text/plain' }),
+    );
     simulateProgress(setJdProgress);
     onShowToast('Sample TXT job description loaded', 'info');
   };
 
   const handleAnalyze = async () => {
     const nextErrors: { jobTitle?: string; companyName?: string } = {};
-    if (!resume) {
-      setResumeError('Please upload a PDF resume before analyzing.');
+    if (!resume || !resumeFile) {
+      setResumeError('Please upload a resume before analyzing.');
     }
-    if (!jobDescription) {
+    if (!jobDescription || !jdFile) {
       setJdError('Please upload a TXT job description before analyzing.');
     }
     if (!jobTitle.trim()) {
@@ -118,7 +152,14 @@ export function AnalyzerPage({
     }
     setFormErrors(nextErrors);
 
-    if (!resume || !jobDescription || nextErrors.jobTitle || nextErrors.companyName) {
+    if (
+      !resume ||
+      !jobDescription ||
+      !resumeFile ||
+      !jdFile ||
+      nextErrors.jobTitle ||
+      nextErrors.companyName
+    ) {
       onShowToast('Please upload both documents and fill in the role details.', 'warning');
       return;
     }
@@ -126,11 +167,12 @@ export function AnalyzerPage({
     setIsAnalyzing(true);
     setLoadingStepIndex(0);
 
+    // Real AI takes 10-30 seconds, so move the steps slowly
     const interval = window.setInterval(() => {
       setLoadingStepIndex((prev) =>
         prev < ANALYSIS_STEPS.length - 1 ? prev + 1 : prev,
       );
-    }, 360);
+    }, 4000);
 
     try {
       const result = await analysisService.runATSAnalysis({
@@ -138,15 +180,19 @@ export function AnalyzerPage({
         jobDescription,
         jobTitle,
         companyName,
+        resumeFile,
+        jobDescriptionFile: jdFile,
       });
       window.clearInterval(interval);
       setIsAnalyzing(false);
       onAnalysisComplete(result);
       onShowToast(`ATS analysis ready for ${jobTitle}`, 'success');
-    } catch {
+    } catch (err) {
       window.clearInterval(interval);
       setIsAnalyzing(false);
-      onShowToast('Could not complete analysis. Please try again.', 'error');
+      const message =
+        err instanceof Error ? err.message : 'Could not complete analysis. Please try again.';
+      onShowToast(message, 'error');
     }
   };
 
@@ -228,11 +274,12 @@ export function AnalyzerPage({
           onSelectFile={handleSelectResume}
           onRemoveFile={() => {
             setResume(null);
+            setResumeFile(null);
             setResumeProgress(0);
             setResumeError(null);
           }}
           onLoadSample={handleLoadSampleResume}
-          sampleLabel="Use sample PDF"
+          sampleLabel="Use sample resume"
         />
 
         <DocumentDropzone
@@ -248,6 +295,7 @@ export function AnalyzerPage({
           onSelectFile={handleSelectJobDescription}
           onRemoveFile={() => {
             setJobDescription(null);
+            setJdFile(null);
             setJdProgress(0);
             setJdError(null);
           }}
@@ -318,7 +366,7 @@ export function AnalyzerPage({
           }}
         >
           <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-            Local simulation mode · No files leave your browser
+            Your files are sent securely to the analysis server
           </span>
           <button
             type="button"

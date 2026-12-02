@@ -4,12 +4,13 @@ fastapi
 uvicorn[standard]
 python-multipart
 
-# LangChain + OpenAI model integration
-langchain
-langchain-openai
+# LangChain + Groq model integration
+langchain-groq
+langchain-community
+langchain-text-splitters
 
 # Resume PDF text extraction
-pypdf
+pymupdf
 
 # Environment variables (.env)
 python-dotenv

@@ -19,4 +19,6 @@ export interface AnalysisUploadPayload {
   jobDescription: JobDescriptionDocument;
   jobTitle: string;
   companyName: string;
+  resumeFile: File;            // the real resume file the user picked
+  jobDescriptionFile: File;    // the real job description file the user picked
 }
